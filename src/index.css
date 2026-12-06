@@ -49,6 +49,50 @@
   font-feature-settings: "tnum" 1, "lnum" 1;
 }
 
+@keyframes toss-gradient-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hero-gradient-text {
+  background-image: linear-gradient(
+    90deg,
+    #8EC5FF 0%,
+    #FFFFFF 26%,
+    #67E8F9 52%,
+    #60A5FA 76%,
+    #8EC5FF 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: toss-gradient-flow 6s ease-in-out infinite;
+}
+
+.brand-gradient-text {
+  background-image: linear-gradient(
+    90deg,
+    #1B64DA 0%,
+    #3182F6 28%,
+    #0284C7 54%,
+    #4F46E5 78%,
+    #1B64DA 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: toss-gradient-flow 6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -57,5 +101,9 @@
   .toss-card-interactive:hover {
     transition: none;
     transform: none;
+  }
+  .hero-gradient-text,
+  .brand-gradient-text {
+    animation: none;
   }
 }

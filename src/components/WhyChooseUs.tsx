@@ -104,7 +104,11 @@ export default function WhyChooseUs() {
         <div className="max-w-[640px]">
           <p className="text-[14px] font-semibold text-[#3182F6]">중개 인사이트</p>
           <h2 className="mt-1.5 text-[26px] font-bold leading-[1.3] text-[#191F28] sm:text-[32px]">
-            왜 모든AI부동산중개사무소인가요?
+            왜{' '}
+            <span className="brand-gradient-text inline-block">
+              모든AI부동산중개사무소
+            </span>
+            인가요?
           </h2>
           <p className="mt-3 text-[15px] leading-[1.6] text-[#4E5968] sm:text-[16px]">
             불투명한 호가와 복잡한 서류 확인 과정을 데이터로 투명하게 바꿔드립니다.

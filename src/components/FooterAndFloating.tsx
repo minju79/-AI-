@@ -5,20 +5,25 @@ import { TOSS_BUTTON_SPRING, TOSS_BUTTON_TAP } from '../lib/motionPresets';
 
 interface FooterAndFloatingProps {
   onJumpToConsult: () => void;
+  kakaoModalOpen: boolean;
+  onKakaoModalOpenChange: (open: boolean) => void;
 }
 
-export default function FooterAndFloating({ onJumpToConsult }: FooterAndFloatingProps) {
-  const [kakaoModalOpen, setKakaoModalOpen] = useState(false);
+export default function FooterAndFloating({
+  onJumpToConsult,
+  kakaoModalOpen,
+  onKakaoModalOpenChange,
+}: FooterAndFloatingProps) {
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   useEffect(() => {
     if (!kakaoModalOpen) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setKakaoModalOpen(false);
+      if (e.key === 'Escape') onKakaoModalOpenChange(false);
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [kakaoModalOpen]);
+  }, [kakaoModalOpen, onKakaoModalOpenChange]);
 
   const handleCopy = async (text: string, field: string) => {
     try {
@@ -33,7 +38,7 @@ export default function FooterAndFloating({ onJumpToConsult }: FooterAndFloating
   return (
     <>
       {/* Calm Light-Gray Footer */}
-      <footer id="about" className="scroll-mt-16 border-t border-[#E5E8EB] bg-[#F9FAFB] pt-12 pb-28 sm:pb-14">
+      <footer className="border-t border-[#E5E8EB] bg-[#F9FAFB] pt-12 pb-28 sm:pb-14">
         <div className="mx-auto max-w-[1140px] px-5 sm:px-6">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
             <div>
@@ -186,7 +191,7 @@ export default function FooterAndFloating({ onJumpToConsult }: FooterAndFloating
           type="button"
           whileTap={TOSS_BUTTON_TAP}
           transition={TOSS_BUTTON_SPRING}
-          onClick={() => setKakaoModalOpen(true)}
+          onClick={() => onKakaoModalOpenChange(true)}
           className="group flex items-center gap-2 rounded-[14px] px-3 py-2.5 text-[13px] font-semibold text-[#191F28] transition-colors hover:bg-[#FFF9DB] whitespace-nowrap cursor-pointer"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FEE500] text-[#191F28]">
@@ -240,7 +245,7 @@ export default function FooterAndFloating({ onJumpToConsult }: FooterAndFloating
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setKakaoModalOpen(false)}
+              onClick={() => onKakaoModalOpenChange(false)}
               className="fixed inset-0 bg-[#191F28]/45 backdrop-blur-[2px]"
             />
             <motion.div
@@ -264,7 +269,7 @@ export default function FooterAndFloating({ onJumpToConsult }: FooterAndFloating
                 </div>
                 <button
                   type="button"
-                  onClick={() => setKakaoModalOpen(false)}
+                  onClick={() => onKakaoModalOpenChange(false)}
                   aria-label="닫기"
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F2F4F6] text-[#4E5968] hover:bg-[#E5E8EB] cursor-pointer"
                 >
@@ -311,7 +316,7 @@ export default function FooterAndFloating({ onJumpToConsult }: FooterAndFloating
                   whileTap={TOSS_BUTTON_TAP}
                   transition={TOSS_BUTTON_SPRING}
                   onClick={() => {
-                    setKakaoModalOpen(false);
+                    onKakaoModalOpenChange(false);
                     onJumpToConsult();
                   }}
                   className="h-[48px] w-full rounded-[14px] bg-[#F2F4F6] text-[14px] font-semibold text-[#333D4B] hover:bg-[#E5E8EB] transition-colors cursor-pointer"

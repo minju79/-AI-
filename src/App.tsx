@@ -7,6 +7,7 @@ import ListingGrid from './components/ListingGrid';
 import PropertyDetailModal from './components/PropertyDetailModal';
 import WhyChooseUs from './components/WhyChooseUs';
 import ConsultationForm, { PrefillInquiry } from './components/ConsultationForm';
+import OfficeProfile from './components/OfficeProfile';
 import FooterAndFloating from './components/FooterAndFloating';
 import {
   AREA_REPORTS,
@@ -21,6 +22,7 @@ export default function App() {
   const [keyword, setKeyword] = useState('');
   const [activeReport, setActiveReport] = useState<AreaReportItem | null>(null);
   const [consultPrefill, setConsultPrefill] = useState<PrefillInquiry | null>(null);
+  const [kakaoModalOpen, setKakaoModalOpen] = useState(false);
 
   const filteredReports = useMemo(() => {
     const query = keyword.trim().toLowerCase();
@@ -114,9 +116,15 @@ export default function App() {
           <WhyChooseUs />
 
           <ConsultationForm prefill={consultPrefill} />
+
+          <OfficeProfile onOpenKakao={() => setKakaoModalOpen(true)} />
         </main>
 
-        <FooterAndFloating onJumpToConsult={() => scrollToSection('#consult')} />
+        <FooterAndFloating
+          onJumpToConsult={() => scrollToSection('#consult')}
+          kakaoModalOpen={kakaoModalOpen}
+          onKakaoModalOpenChange={setKakaoModalOpen}
+        />
 
         <PropertyDetailModal
           report={activeReport}

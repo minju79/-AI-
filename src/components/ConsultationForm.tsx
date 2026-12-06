@@ -1,6 +1,6 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Check } from 'lucide-react';
+import { Check, Mic, Square, Sparkles } from 'lucide-react';
 import { TOSS_BUTTON_SPRING, TOSS_BUTTON_TAP } from '../lib/motionPresets';
 
 export interface PrefillInquiry {
@@ -17,13 +17,128 @@ interface ConsultationFormProps {
 
 type InquiryMode = 'buy_rent' | 'sell_lease';
 
+interface SpeechRecognitionEventLike {
+  results: {
+    length: number;
+    [index: number]: {
+      isFinal: boolean;
+      [index: number]: {
+        transcript: string;
+      };
+    };
+  };
+}
+
+interface SpeechRecognitionErrorEventLike {
+  error: string;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
 const PROPERTY_TYPE_OPTIONS = ['아파트', '오피스텔', '상가·사무실', '토지·건물 기타'];
+
+const VOICE_EXAMPLES = [
+  '치평동 30평대 아파트 전세 4억대 알아보고 있어요',
+  '상무역 근처 20평대 사무실 월세 보증금 3천에 180 이하',
+  '상무지구 아파트 매매로 내놓고 싶어요',
+];
 
 function formatKoreanPhone(raw: string): string {
   const digits = raw.replace(/\D/g, '').slice(0, 11);
   if (digits.length < 4) return digits;
   if (digits.length < 8) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
   return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+}
+
+function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+
+function parseVoiceTranscript(text: string): {
+  mode?: InquiryMode;
+  propertyType?: string;
+  region?: string;
+  dealCondition?: string;
+  phone?: string;
+} {
+  const result: {
+    mode?: InquiryMode;
+    propertyType?: string;
+    region?: string;
+    dealCondition?: string;
+    phone?: string;
+  } = {};
+
+  // 1. Inquiry Mode
+  if (/내놓|매도|팔고|팔려|임대\s*내|세\s*놓|임대인/.test(text)) {
+    result.mode = 'sell_lease';
+  } else if (/구하|찾아|매수|임차|살고|알아보|입주/.test(text)) {
+    result.mode = 'buy_rent';
+  }
+
+  // 2. Property Type
+  if (/오피스텔|복층/.test(text)) {
+    result.propertyType = '오피스텔';
+  } else if (/상가|사무실|오피스|매장|점포|카페|병원|학원/.test(text)) {
+    result.propertyType = '상가·사무실';
+  } else if (/토지|땅|건물|빌딩|상가주택|단독/.test(text)) {
+    result.propertyType = '토지·건물 기타';
+  } else if (/아파트|단지|평대/.test(text)) {
+    result.propertyType = '아파트';
+  }
+
+  // 3. Region / Location keywords
+  const areaMatches = text.match(
+    /(치평동|상무지구|상무역|상무중앙로|상무대로|상무시민공원|쌍촌동|화정동|금호동|풍암동|광천동|농성동|유촌동|봉선동|수완지구|첨단\d?지구|첨단|진월동|신창동|운암동|광주\s*서구|서구|남구|북구|광산구|동구)/g
+  );
+  if (areaMatches && areaMatches.length > 0) {
+    const uniqueAreas = Array.from(new Set(areaMatches));
+    result.region = uniqueAreas.join(' ');
+  }
+
+  // 4. Deal & Price Condition
+  const dealParts: string[] = [];
+  const dealTypeMatch = text.match(/(매매|전세|월세)/);
+  if (dealTypeMatch) dealParts.push(dealTypeMatch[1]);
+
+  const priceMatches = text.match(
+    /(보증금\s*[\d,.\s]+(?:억|천|만)?\s*(?:원)?|[\d.]+\s*억\s*[\d,]*\s*만?대?|[\d,]+\s*천\s*만?대?|월\s*[\d,]+\s*만?\s*(?:원)?\s*(?:이하|정도|대)?|[\d,]+\s*만\s*원?\s*(?:이하|대)?)/g
+  );
+  if (priceMatches && priceMatches.length > 0) {
+    const cleaned = priceMatches
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+    if (cleaned.length > 0) {
+      dealParts.push(cleaned.join(' / '));
+    }
+  }
+  if (dealParts.length > 0) {
+    result.dealCondition = dealParts.join(' ');
+  }
+
+  // 5. Phone number if spoken
+  const phoneMatch = text.match(/010[\s-]*\d{3,4}[\s-]*\d{4}/);
+  if (phoneMatch) {
+    result.phone = formatKoreanPhone(phoneMatch[0]);
+  }
+
+  return result;
 }
 
 export default function ConsultationForm({ prefill }: ConsultationFormProps) {
@@ -35,6 +150,14 @@ export default function ConsultationForm({ prefill }: ConsultationFormProps) {
   const [memo, setMemo] = useState('');
   const [agreed, setAgreed] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Free Web Speech API Voice Inquiry state
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [voicePreview, setVoicePreview] = useState('');
+  const [voiceFeedback, setVoiceFeedback] = useState('');
+  const [voiceUnsupported, setVoiceUnsupported] = useState(false);
+
   const [submittedData, setSubmittedData] = useState<{
     modeLabel: string;
     region: string;
@@ -42,6 +165,13 @@ export default function ConsultationForm({ prefill }: ConsultationFormProps) {
     dealCondition: string;
     phone: string;
   } | null>(null);
+
+  useEffect(() => {
+    setVoiceUnsupported(getSpeechRecognitionConstructor() === null);
+    return () => {
+      recognitionRef.current?.stop();
+    };
+  }, []);
 
   useEffect(() => {
     if (!prefill) return;
@@ -56,7 +186,94 @@ export default function ConsultationForm({ prefill }: ConsultationFormProps) {
     setDealCondition(prefill.dealCondition);
     setMemo(prefill.memo);
     setErrorMessage('');
+    setVoiceFeedback('');
   }, [prefill]);
+
+  const applySpokenText = (spoken: string) => {
+    const trimmed = spoken.trim();
+    if (!trimmed) return;
+
+    const parsed = parseVoiceTranscript(trimmed);
+    if (parsed.mode) setMode(parsed.mode);
+    if (parsed.propertyType) setPropertyType(parsed.propertyType);
+    if (parsed.region) setRegion(parsed.region);
+    if (parsed.dealCondition) setDealCondition(parsed.dealCondition);
+    if (parsed.phone) setPhone(parsed.phone);
+
+    setMemo((prev) => {
+      const cleanPrev = prev.trim();
+      if (!cleanPrev) return trimmed;
+      if (cleanPrev.includes(trimmed)) return cleanPrev;
+      return `${cleanPrev}\n${trimmed}`;
+    });
+
+    setVoiceFeedback(
+      '음성 내용이 의뢰서에 자동 입력되었어요. 내용을 확인하고 연락처만 입력해 주세요.'
+    );
+    setErrorMessage('');
+  };
+
+  const handleToggleVoice = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const SpeechRecognitionCtor = getSpeechRecognitionConstructor();
+    if (!SpeechRecognitionCtor) {
+      setVoiceUnsupported(true);
+      setVoiceFeedback(
+        '현재 브라우저에서는 음성 인식을 지원하지 않습니다. 크롬·사파리에서 이용하시거나 아래 예시를 눌러 간편 입력해 보세요.'
+      );
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognitionCtor();
+      recognition.lang = 'ko-KR';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      let latestTranscript = '';
+
+      recognition.onresult = (event) => {
+        let combined = '';
+        for (let i = 0; i < event.results.length; i += 1) {
+          combined += event.results[i][0].transcript;
+        }
+        latestTranscript = combined.trim();
+        setVoicePreview(latestTranscript);
+      };
+
+      recognition.onerror = (event) => {
+        setIsListening(false);
+        if (event.error === 'not-allowed') {
+          setVoiceFeedback('마이크 권한을 허용해 주시면 음성으로 바로 입력할 수 있어요.');
+        } else if (event.error === 'no-speech') {
+          setVoiceFeedback('음성이 감지되지 않았습니다. 마이크 버튼을 다시 눌러 말씀해 주세요.');
+        } else {
+          setVoiceFeedback('음성 인식 중 일시적인 오류가 발생했습니다. 다시 시도해 주세요.');
+        }
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+        if (latestTranscript) {
+          applySpokenText(latestTranscript);
+        }
+      };
+
+      recognitionRef.current = recognition;
+      setVoicePreview('');
+      setVoiceFeedback('');
+      setIsListening(true);
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      setVoiceFeedback('음성 인식을 시작할 수 없습니다. 브라우저 마이크 권한을 확인해 주세요.');
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -99,6 +316,8 @@ export default function ConsultationForm({ prefill }: ConsultationFormProps) {
     setDealCondition('');
     setPhone('');
     setMemo('');
+    setVoicePreview('');
+    setVoiceFeedback('');
     setErrorMessage('');
   };
 
@@ -112,7 +331,7 @@ export default function ConsultationForm({ prefill }: ConsultationFormProps) {
               원클릭 간편 중개 의뢰
             </h2>
             <p className="mt-3 text-[15px] leading-[1.6] text-[#4E5968]">
-              조건만 남겨주시면 AI 시세 검증 리포트와 맞춤 매물 리스트를 빠르게 안내해 드립니다.
+              직접 입력하거나 마이크를 눌러 말로 남기시면, 실거래·권리 검증 후 확인 매물을 안내해 드립니다.
             </p>
           </div>
 
@@ -166,6 +385,92 @@ export default function ConsultationForm({ prefill }: ConsultationFormProps) {
                     })}
                   </div>
 
+                  {/* Free Browser Voice Inquiry Box (Web Speech API - 0 cost) */}
+                  <div
+                    className={`rounded-[18px] p-4 transition-colors ${
+                      isListening
+                        ? 'bg-[#E8F3FF] ring-2 ring-[#3182F6]/35'
+                        : 'bg-[#F6FAFF]'
+                    }`}
+                  >
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 text-[14px] font-bold text-[#191F28]">
+                          <Sparkles className="h-4 w-4 shrink-0 text-[#3182F6]" aria-hidden="true" />
+                          <span>타이핑이 번거로우신가요? 말로 바로 입력해 보세요</span>
+                        </div>
+                        <p className="mt-1 text-[12.5px] leading-[1.5] text-[#4E5968]">
+                          {isListening
+                            ? '지금 말씀해 주세요. 지역·유형·예산이 의뢰서에 자동으로 채워집니다.'
+                            : '마이크를 누르고 원하시는 지역과 조건을 편하게 말씀하시면 자동 입력됩니다.'}
+                        </p>
+                      </div>
+
+                      <motion.button
+                        type="button"
+                        whileTap={TOSS_BUTTON_TAP}
+                        transition={TOSS_BUTTON_SPRING}
+                        onClick={handleToggleVoice}
+                        className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-[12px] px-4 text-[13.5px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6] ${
+                          isListening
+                            ? 'bg-[#E12D39] text-white hover:bg-[#C81E2B]'
+                            : 'bg-[#3182F6] text-white hover:bg-[#1B64DA]'
+                        }`}
+                      >
+                        {isListening ? (
+                          <>
+                            <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                            음성 입력 완료
+                          </>
+                        ) : (
+                          <>
+                            <Mic className="h-4 w-4" aria-hidden="true" />
+                            음성으로 입력하기
+                          </>
+                        )}
+                      </motion.button>
+                    </div>
+
+                    {/* Live transcript while listening */}
+                    {isListening && (
+                      <div className="mt-3 rounded-[12px] bg-white px-3.5 py-2.5 text-[13.5px] font-medium text-[#191F28]">
+                        {voicePreview ? (
+                          <span>&ldquo;{voicePreview}&rdquo;</span>
+                        ) : (
+                          <span className="text-[#8B95A1]">
+                            음성을 듣고 있어요... (예: &ldquo;치평동 30평대 전세 4억대 찾아주세요&rdquo;)
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Voice feedback message */}
+                    {voiceFeedback && !isListening && (
+                      <p className="mt-2.5 text-[12.5px] font-semibold text-[#1B64DA]">
+                        {voiceFeedback}
+                      </p>
+                    )}
+
+                    {/* Quick spoken example chips (also work if mic unavailable) */}
+                    {!isListening && (
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#E3EEFB] pt-2.5 text-[12px]">
+                        <span className="font-medium text-[#6B7684] mr-1">
+                          {voiceUnsupported ? '예시로 빠른 입력:' : '이렇게 말해 보세요:'}
+                        </span>
+                        {VOICE_EXAMPLES.map((example) => (
+                          <button
+                            key={example}
+                            type="button"
+                            onClick={() => applySpokenText(example)}
+                            className="rounded-[8px] bg-white px-2.5 py-1 text-[12px] font-medium text-[#4E5968] hover:text-[#3182F6] transition-colors cursor-pointer text-left"
+                          >
+                            &ldquo;{example}&rdquo;
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   {/* Region / Complex */}
                   <div>
                     <label
@@ -183,7 +488,7 @@ export default function ConsultationForm({ prefill }: ConsultationFormProps) {
                       placeholder={
                         mode === 'buy_rent'
                           ? '예) 광주 치평동 아파트, 상무역 인근 30평대 사무실'
-                          : '예) 광주 서구 치평동 상무센트럴자이 102동'
+                          : '예) 광주 서구 치평동 아파트 / 상무지구 상가'
                       }
                       className="mt-2 h-[52px] w-full rounded-[14px] border border-transparent bg-[#F9FAFB] px-4 text-[15px] font-medium text-[#191F28] placeholder:text-[#8B95A1] transition-all focus:border-[#3182F6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#3182F6]/10"
                     />
@@ -236,7 +541,7 @@ export default function ConsultationForm({ prefill }: ConsultationFormProps) {
                             ? '예) 매매 5억대 / 보증금 3,000 월 180'
                             : '예) 매매 6억 희망 / 즉시 입주 가능'
                         }
-                        className="mt-2 h-[52px] w-full rounded-[14px] border border-transparent bg-[#F9FAFB] px-4 text-[15px] font-medium text-[#191F28] placeholder:text-[#8B95A1] transition-all focus:border-[#3182F6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#3182F6]/10"
+                        className="mt-2 h-[52px] w-full rounded-[14px] border border-transparent bg-[#F9FAFB] px-4 text-[15px] font-medium text-[#191F28] placeholder:text-[#8B95A1] tabular-nums transition-all focus:border-[#3182F6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#3182F6]/10"
                       />
                     </div>
 
