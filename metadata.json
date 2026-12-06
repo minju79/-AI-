@@ -1,0 +1,6 @@
+{
+  "name": "모든AI부동산중개사무소",
+  "description": "데이터로 검증하고 AI로 연결하는 스마트 부동산 중개 플랫폼, 모든AI부동산중개사무소 공식 홈페이지",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
