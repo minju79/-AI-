@@ -22,7 +22,6 @@ export default function App() {
   const [keyword, setKeyword] = useState('');
   const [activeReport, setActiveReport] = useState<AreaReportItem | null>(null);
   const [consultPrefill, setConsultPrefill] = useState<PrefillInquiry | null>(null);
-  const [kakaoModalOpen, setKakaoModalOpen] = useState(false);
 
   const filteredReports = useMemo(() => {
     const query = keyword.trim().toLowerCase();
@@ -117,14 +116,10 @@ export default function App() {
 
           <ConsultationForm prefill={consultPrefill} />
 
-          <OfficeProfile onOpenKakao={() => setKakaoModalOpen(true)} />
+          <OfficeProfile />
         </main>
 
-        <FooterAndFloating
-          onJumpToConsult={() => scrollToSection('#consult')}
-          kakaoModalOpen={kakaoModalOpen}
-          onKakaoModalOpenChange={setKakaoModalOpen}
-        />
+        <FooterAndFloating />
 
         <PropertyDetailModal
           report={activeReport}

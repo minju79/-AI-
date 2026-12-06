@@ -8,13 +8,9 @@ import {
   TOSS_CARD_HOVER,
 } from '../lib/motionPresets';
 
-interface OfficeProfileProps {
-  onOpenKakao: () => void;
-}
-
 const REPRESENTATIVE_PHOTO_SRC = '/assets/aistudio/________________-7_4fa0739f.png';
 
-export default function OfficeProfile({ onOpenKakao }: OfficeProfileProps) {
+export default function OfficeProfile() {
   const [photoError, setPhotoError] = useState(false);
 
   return (
@@ -61,16 +57,17 @@ export default function OfficeProfile({ onOpenKakao }: OfficeProfileProps) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <motion.button
-                    type="button"
+                  <motion.a
+                    href="https://open.kakao.com/o/spfAOg8h"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     whileTap={TOSS_BUTTON_TAP}
                     transition={TOSS_BUTTON_SPRING}
-                    onClick={onOpenKakao}
-                    className="inline-flex h-[40px] items-center gap-1.5 rounded-[12px] bg-[#FEE500] px-3.5 text-[13px] font-bold text-[#191F28] hover:brightness-95 transition-all cursor-pointer whitespace-nowrap"
+                    className="inline-flex h-[40px] items-center gap-1.5 rounded-[12px] bg-[#FEE500] px-3.5 text-[13px] font-bold text-[#191F28] hover:brightness-95 transition-all whitespace-nowrap"
                   >
                     <MessageCircle className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                     1:1 카톡 상담
-                  </motion.button>
+                  </motion.a>
 
                   <motion.a
                     href="tel:010-3973-4338"
