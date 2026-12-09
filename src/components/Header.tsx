@@ -169,10 +169,10 @@ export default function Header({ onOpenConsult }: HeaderProps) {
                 onClick={() => setMobileMenuOpen(false)}
                 className="mt-1 flex items-center justify-between rounded-[12px] bg-[#E8F3FF] px-3.5 py-3 text-[15px] font-semibold text-[#1B64DA] transition-colors hover:bg-[#D9E9FC]"
               >
-                <span>
-                  나두AI.kr
-                  <span className="ml-1.5 text-[12.5px] font-medium text-[#5B8DC7]">
-                    모바일 대문 · 개발·상권 지도
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  NADOO_AI 바로가기
+                  <span className="text-[12.5px] font-medium text-[#5B8DC7]">
+                    광주 개발·상권 지도 · AI 실무
                   </span>
                 </span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

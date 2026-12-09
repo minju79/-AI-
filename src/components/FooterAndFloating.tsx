@@ -164,7 +164,7 @@ export default function FooterAndFloating() {
                 transition={TOSS_BUTTON_SPRING}
                 className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#E8F3FF] px-3.5 py-2 text-[13px] font-semibold text-[#1B64DA] hover:bg-[#3182F6] hover:text-white transition-colors"
               >
-                나두AI.kr 모바일 대문 · 지도
+                NADOO_AI 바로가기
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </motion.a>
             </div>
