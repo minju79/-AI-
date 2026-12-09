@@ -66,7 +66,24 @@ export default function FooterAndFloating() {
                   <span className="text-[#D1D6DB]">|</span>
                   <span>
                     <span className="font-semibold text-[#4E5968]">홈페이지:</span>{' '}
-                    <span className="text-[#333D4B]">모든ai부동산.kr</span>
+                    <a
+                      href="https://xn--ai-qp6i07ao9q5qeizg.kr"
+                      className="text-[#333D4B] hover:text-[#3182F6]"
+                    >
+                      모든ai부동산.kr
+                    </a>
+                  </span>
+                  <span className="text-[#D1D6DB]">|</span>
+                  <span>
+                    <span className="font-semibold text-[#4E5968]">AI·교육:</span>{' '}
+                    <a
+                      href="https://nadooai.kr"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#333D4B] hover:text-[#3182F6]"
+                    >
+                      nadooai.kr
+                    </a>
                   </span>
                   <span className="text-[#D1D6DB]">|</span>
                   <span>
@@ -138,10 +155,34 @@ export default function FooterAndFloating() {
                 광주 개발소식
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </motion.a>
+
+              <motion.a
+                href="https://nadooai.kr"
+                target="_blank"
+                rel="noopener noreferrer"
+                whileTap={TOSS_BUTTON_TAP}
+                transition={TOSS_BUTTON_SPRING}
+                className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#E8F3FF] px-3.5 py-2 text-[13px] font-semibold text-[#1B64DA] hover:bg-[#3182F6] hover:text-white transition-colors"
+              >
+                나두AI.kr 모바일 대문 · 지도
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </motion.a>
             </div>
           </div>
 
           <div className="mt-8 border-t border-[#E5E8EB] pt-6 text-[12px] text-[#8B95A1] tabular-nums">
+            <p className="mb-2 text-[12.5px] text-[#6B7684]">
+              AI 컨설팅·교육·광주 개발·상권 지도는{' '}
+              <a
+                href="https://nadooai.kr"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#3182F6] underline-offset-2 hover:underline"
+              >
+                나두AI (nadooai.kr)
+              </a>
+              에서 함께합니다.
+            </p>
             © {new Date().getFullYear()} 모든AI부동산중개사무소. All rights reserved.
           </div>
         </div>

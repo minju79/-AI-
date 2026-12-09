@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { TOSS_BUTTON_SPRING, TOSS_BUTTON_TAP } from '../lib/motionPresets';
 
@@ -88,8 +88,32 @@ export default function Header({ onOpenConsult }: HeaderProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Primary CTA button + mobile menu trigger */}
+        {/* Zone 3: Sibling brand link (nadooai.kr) + Primary CTA button + mobile menu trigger */}
         <div className="flex items-center gap-2.5 shrink-0">
+          <a
+            href="https://nadooai.kr"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="나두AI 모바일 대문·광주 개발 지도 (nadooai.kr) 새 창으로 열기"
+            className="hidden md:inline-flex items-center gap-1 rounded-[12px] px-3 py-2.5 text-[14px] font-semibold text-[#4E5968] transition-colors duration-150 hover:bg-[#F2F4F6] hover:text-[#1B64DA] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
+          >
+            나두AI.kr
+            <svg
+              aria-hidden="true"
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M7 17 17 7" />
+              <path d="M8 7h9v9" />
+            </svg>
+          </a>
+
           <motion.button
             type="button"
             whileTap={TOSS_BUTTON_TAP}
@@ -138,6 +162,21 @@ export default function Header({ onOpenConsult }: HeaderProps) {
                   {item.label}
                 </a>
               ))}
+              <a
+                href="https://nadooai.kr"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="mt-1 flex items-center justify-between rounded-[12px] bg-[#E8F3FF] px-3.5 py-3 text-[15px] font-semibold text-[#1B64DA] transition-colors hover:bg-[#D9E9FC]"
+              >
+                <span>
+                  나두AI.kr
+                  <span className="ml-1.5 text-[12.5px] font-medium text-[#5B8DC7]">
+                    모바일 대문 · 개발·상권 지도
+                  </span>
+                </span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
             </nav>
           </motion.div>
         )}
