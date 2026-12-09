@@ -95,7 +95,7 @@ export default function Header({ onOpenConsult }: HeaderProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="나두AI 모바일 대문·광주 개발 지도 (nadooai.kr) 새 창으로 열기"
-            className="hidden md:inline-flex items-center gap-1 rounded-[12px] px-3 py-2.5 text-[14px] font-semibold text-[#4E5968] transition-colors duration-150 hover:bg-[#F2F4F6] hover:text-[#1B64DA] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
+            className="hidden md:inline-flex lg:hidden xl:inline-flex items-center gap-1 rounded-[12px] px-3 py-2.5 text-[14px] font-semibold text-[#4E5968] transition-colors duration-150 hover:bg-[#F2F4F6] hover:text-[#1B64DA] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
           >
             나두AI.kr
             <svg
